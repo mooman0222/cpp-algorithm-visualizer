@@ -3,7 +3,7 @@
 paiza 等のコーディングテストで頻出のアルゴリズムを、仕組みごとに
 「C++ コード（標準入出力で動く例題の解答）」＋「ブラウザでステップ再生できる HTML 可視化」＋「README 解説」でまとめた教材リポジトリです。
 
-対象範囲の選定と経緯は [ALGORITHMS.md](ALGORITHMS.md) を参照してください（確定範囲: カテゴリ1+2 の17件）。
+対象範囲の選定と経緯は [ALGORITHMS.md](ALGORITHMS.md) を参照してください（全22件: 基礎8件・中級パターン9件・応用5件）。
 
 **GitHub Pages:** https://mooman0222.github.io/cpp-algorithm-visualizer/
 （各アルゴリズムの可視化HTMLをブラウザで閲覧できます）
@@ -25,10 +25,15 @@ paiza 等のコーディングテストで頻出のアルゴリズムを、仕�
 | 11 | [深さ優先探索（DFS）](11_dfs/) | 中級パターン | [11_dfs/index.html](11_dfs/index.html) |
 | 12 | [幅優先探索（BFS）](12_bfs/) | 中級パターン | [12_bfs/index.html](12_bfs/index.html) |
 | 13 | [貪欲法（グリーディ）](13_greedy/) | 中級パターン | [13_greedy/index.html](13_greedy/index.html) |
-| 14 | [動的計画法（DP）— ナップサック](14_dp/) | 中級パターン | [14_dp/index.html](14_dp/index.html) |
+| 14 | [動的計画法（DP）：ナップサック](14_dp/) | 中級パターン | [14_dp/index.html](14_dp/index.html) |
 | 15 | [Union-Find（素集合データ構造）](15_union_find/) | 中級パターン | [15_union_find/index.html](15_union_find/index.html) |
 | 16 | [ヒープ／優先度付きキュー（Top-K）](16_heap/) | 中級パターン | [16_heap/index.html](16_heap/index.html) |
 | 17 | [バックトラッキング（部分和探索）](17_backtracking/) | 中級パターン | [17_backtracking/index.html](17_backtracking/index.html) |
+| 18 | [クイックソート（分割統治ソート）](18_sorting_adv/) | 応用 | [18_sorting_adv/index.html](18_sorting_adv/index.html) |
+| 19 | [ダイクストラ法（最短経路）](19_dijkstra/) | 応用 | [19_dijkstra/index.html](19_dijkstra/index.html) |
+| 20 | [ワーシャル・フロイド法（全点対最短経路）](20_floyd_warshall/) | 応用 | [20_floyd_warshall/index.html](20_floyd_warshall/index.html) |
+| 21 | [ベルマン・フォード法（負の重み対応）](21_bellman_ford/) | 応用 | [21_bellman_ford/index.html](21_bellman_ford/index.html) |
+| 22 | [トポロジカルソート（依存関係の順序付け）](22_topological_sort/) | 応用 | [22_topological_sort/index.html](22_topological_sort/index.html) |
 
 ## 使い方
 
