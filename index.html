@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>コーディングテスト対策 — アルゴリズム集</title>
+<style>
+:root{--bg:#f4f6f9;--card:#fff;--ink:#1a2332;--muted:#667085;--accent:#2563eb;--line:#d9e0ea}
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;background:var(--bg);color:var(--ink)}
+header{background:#12233f;color:#fff;padding:36px 20px;text-align:center}
+header h1{margin:0 0 8px;font-size:28px}header p{margin:0;opacity:.85;line-height:1.7}
+main{max-width:980px;margin:24px auto;padding:0 16px 40px}
+h2{font-size:18px;border-left:5px solid var(--accent);padding-left:10px;margin:28px 0 14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px;text-decoration:none;color:inherit;display:block;transition:box-shadow .15s,transform .15s}
+.card:hover{box-shadow:0 6px 20px rgba(18,35,63,.12);transform:translateY(-2px)}
+.card .num{display:inline-block;background:var(--accent);color:#fff;font-size:12px;font-weight:700;border-radius:999px;padding:2px 10px;margin-bottom:8px}
+.card h3{margin:0 0 6px;font-size:17px}
+.card p{margin:0;color:var(--muted);font-size:13px;line-height:1.6}
+footer{text-align:center;color:var(--muted);font-size:13px;padding:10px 16px 30px;line-height:1.8}
+footer a{color:var(--accent)}
+</style>
+</head>
+<body>
+<header>
+<h1>コーディングテスト対策 — アルゴリズム集</h1>
+<p>頻出アルゴリズム17件を、C++コード（例題の解答）とステップ再生式のHTML可視化でまとめた教材です。<br>カードを選ぶと、そのアルゴリズムの動きをブラウザ上で確認できます。</p>
+</header>
+<main>
+<h2>基礎</h2>
+<div class="grid">
+<a class="card" href="01_linear_search/"><span class="num">01</span><h3>線形探索（リニアサーチ）</h3><p>配列を先頭から順に調べて目的の値を見つける</p></a>
+<a class="card" href="02_binary_search/"><span class="num">02</span><h3>二分探索（バイナリサーチ）</h3><p>ソート済み配列を半分ずつ捨てて探す</p></a>
+<a class="card" href="03_sorting/"><span class="num">03</span><h3>ソート（バブルソート）</h3><p>隣り合う要素の比較・交換で泡のように並べ替える</p></a>
+<a class="card" href="04_hashmap/"><span class="num">04</span><h3>ハッシュマップ（頻度カウント）</h3><p>出現回数を数えて最頻出を求める</p></a>
+<a class="card" href="05_prefix_sum/"><span class="num">05</span><h3>累積和（プレフィックスサム）</h3><p>区間合計クエリに O(1) で答える前計算</p></a>
+<a class="card" href="06_stack_queue/"><span class="num">06</span><h3>スタック・キュー（括弧判定）</h3><p>最後入れ先出し（LIFO）で対応を判定する</p></a>
+<a class="card" href="07_euclidean_gcd/"><span class="num">07</span><h3>ユークリッドの互除法</h3><p>余りで置き換えて最大公約数を求める</p></a>
+<a class="card" href="08_prime_sieve/"><span class="num">08</span><h3>素数判定（エラトステネスの篩）</h3><p>倍数をふるい落として素数を列挙する</p></a>
+</div>
+<h2>中級パターン</h2>
+<div class="grid">
+<a class="card" href="09_two_pointers/"><span class="num">09</span><h3>ツーポインタ／スライディングウィンドウ</h3><p>条件を満たす最短の連続部分配列を探す</p></a>
+<a class="card" href="10_brute_force/"><span class="num">10</span><h3>全探索（bit全探索）</h3><p>2^N 通りの部分集合をすべて試す</p></a>
+<a class="card" href="11_dfs/"><span class="num">11</span><h3>深さ優先探索（DFS）</h3><p>一つの道を進み切ってから戻る探索（島の数）</p></a>
+<a class="card" href="12_bfs/"><span class="num">12</span><h3>幅優先探索（BFS）</h3><p>スタートから近い順に広げて最短距離を求める</p></a>
+<a class="card" href="13_greedy/"><span class="num">13</span><h3>貪欲法（グリーディ）</h3><p>目先の最善を選び続ける</p></a>
+<a class="card" href="14_dp/"><span class="num">14</span><h3>動的計画法（DP）：ナップサック</h3><p>小さい問題の答えを表に記録して使い回す</p></a>
+<a class="card" href="15_union_find/"><span class="num">15</span><h3>Union-Find（素集合データ構造）</h3><p>グループの合体と同一判定を高速に行う</p></a>
+<a class="card" href="16_heap/"><span class="num">16</span><h3>ヒープ／優先度付きキュー（Top-K）</h3><p>上位K個だけを効率よく保持する</p></a>
+<a class="card" href="17_backtracking/"><span class="num">17</span><h3>バックトラッキング（部分和探索）</h3><p>再帰で試し、見込みがなければ戻る</p></a>
+</div>
+</main>
+<footer>
+<a href="https://github.com/mooman0222/cpp-algorithm-visualizer">GitHub リポジトリ（C++コード・解説README付き）</a><br>
+各ページには例題とC++コードも掲載されています。
+</footer>
+</body>
+</html>
