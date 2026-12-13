@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>幅優先探索（BFS） 可視化</title>
+<style>
+:root{--bg:#f4f6f9;--card:#fff;--ink:#1a2332;--muted:#667085;--accent:#2563eb;--line:#d9e0ea}
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;background:var(--bg);color:var(--ink)}
+header{background:#12233f;color:#fff;padding:28px 20px}header h1{margin:0 0 6px;font-size:26px}header p{margin:0;opacity:.85}
+main{max-width:980px;margin:20px auto;padding:0 16px 40px}.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px;margin-bottom:18px}
+h2{margin:0 0 12px;font-size:18px;border-left:5px solid var(--accent);padding-left:10px}
+pre{background:#0f172a;color:#e2e8f0;padding:14px;border-radius:8px;overflow:auto;font-size:13px;line-height:1.5}
+pre.io{background:#eef3fb;color:#1e3a5f}
+code{font-family:ui-monospace,Menlo,monospace}
+#stage{min-height:190px;display:flex;flex-direction:column;justify-content:center;padding:14px;background:#fbfcfe;border:1px dashed var(--line);border-radius:10px}
+#desc{min-height:44px;font-size:15px;line-height:1.6;background:#eef3fb;border-radius:8px;padding:10px 14px}
+.controls{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px}
+button{background:var(--accent);color:#fff;border:0;border-radius:8px;padding:9px 16px;font-size:14px;cursor:pointer}button:disabled{opacity:.4}
+button.secondary{background:#475569}
+.cells{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.cell{width:58px;height:64px;border:2px solid var(--line);border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:19px;font-weight:700;background:#fff;position:relative}
+.cell small{font-size:10px;color:var(--muted);font-weight:400;margin-top:2px}
+.c-cur{background:#bfdbfe;border-color:#2563eb}.c-compare{background:#fde68a;border-color:#d97706}.c-swap{background:#fecaca;border-color:#dc2626}
+.c-found{background:#bbf7d0;border-color:#16a34a}.c-done{background:#e5e7eb;color:#6b7280}.c-range{background:#dbeafe;border-color:#60a5fa}
+.c-crossed{background:#f3f4f6;color:#9ca3af;text-decoration:line-through}.c-prime{background:#bbf7d0;border-color:#16a34a}
+.c-chosen{background:#bbf7d0;border-color:#16a34a}.c-excluded{background:#f3f4f6;color:#9ca3af;text-decoration:line-through}
+.bars{display:flex;gap:8px;align-items:flex-end;justify-content:center;height:180px}
+.barwrap{display:flex;flex-direction:column;align-items:center;gap:4px}
+.bar{width:44px;background:#93c5fd;border:2px solid #2563eb;border-radius:6px 6px 0 0;display:flex;align-items:flex-start;justify-content:center;padding-top:4px;font-weight:700;font-size:13px}
+.bar.c-compare{background:#fcd34d;border-color:#d97706}.bar.c-swap{background:#fca5a5;border-color:#dc2626}.bar.c-done{background:#d1d5db;border-color:#9ca3af}.bar.c-cur{background:#93c5fd}
+.gridrow{display:flex;gap:5px;justify-content:center;margin-bottom:5px}
+.gcell{width:42px;height:42px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-weight:700;border:2px solid var(--line);background:#fff}
+.g-land{background:#fde68a}.g-visited{background:#bfdbfe;border-color:#2563eb}.g-frontier{background:#fef3c7;border-color:#d97706}.g-current{background:#f87171;border-color:#b91c1c;color:#fff}.g-wall{background:#374151;color:#fff}.g-goal{background:#bbf7d0;border-color:#16a34a}
+table.dp{border-collapse:collapse;margin:0 auto}table.dp td,table.dp th{border:1px solid var(--line);width:46px;height:36px;text-align:center;font-size:14px}
+table.dp td.cur{background:#bfdbfe;font-weight:700}table.dp td.future{color:#c3ccd8;background:#f8fafc}
+.pill{display:inline-flex;gap:8px;align-items:center;border:2px solid var(--line);border-radius:999px;padding:8px 14px;margin:4px;background:#fff;font-weight:700}
+.pill.cur{border-color:#2563eb;background:#dbeafe}.pill small{color:var(--muted)}
+.stackbox{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;min-height:44px}
+.schar{font-size:26px;font-weight:800;display:inline-block;width:40px;text-align:center;border-radius:8px;padding:4px 0;border:2px solid transparent}
+.schar.cur{background:#bfdbfe;border-color:#2563eb}.schar.matched{color:#15803d;background:#dcfce7}.schar.bad{color:#fff;background:#dc2626}
+.big-num{font-size:34px;font-weight:800;text-align:center}
+.coin-row{display:flex;align-items:center;gap:10px;justify-content:center;margin:6px 0;font-size:17px}
+.coin{display:inline-block;width:54px;height:38px;border-radius:50%;background:#fef3c7;border:2px solid #d97706;text-align:center;line-height:38px;font-weight:700}
+.rowlabel{text-align:center;color:var(--muted);font-size:12px;margin:10px 0 4px}
+.heaprow{display:flex;gap:10px;justify-content:center;margin-bottom:8px}
+.note{color:var(--muted);font-size:13px;line-height:1.7}
+a{color:var(--accent)}
+</style>
+</head>
+<body>
+<header><h1>幅優先探索（BFS）</h1><p>スタートから近い順に広げて最短距離を求める</p></header>
+<main>
+<section class="card"><h2>例題</h2>
+<p>S から G まで上下左右に1マスずつ進む。ただし # のマスには入ってはいけない。最短の歩数を出力し、到達できなければ -1 を出力せよ。</p>
+<pre class="io">入力:
+3 3
+S..
+.#.
+..G
+出力:
+4</pre>
+<p class="note">落とし穴: キューは「先入れ先出し」。スタックで代用すると深さ優先になり最短にならない。距離の初期化（INF）と訪問管理をセットで行うこと。</p></section>
+<section class="card"><h2>ステップ実行で可視化</h2>
+<div id="stage"></div><p id="desc"></p>
+<div class="controls">
+<button id="prev" class="secondary">◀ 前へ</button>
+<button id="play">▶ 再生</button>
+<button id="next" class="secondary">次へ ▶</button>
+<span id="counter"></span>
+<label style="margin-left:auto;font-size:13px">間隔 <input type="range" id="speed" min="300" max="2000" step="100" value="1000"> (ms)</label>
+</div></section>
+<section class="card"><h2>C++ コード（main.cpp）</h2><pre><code>#include &lt;algorithm&gt;
+#include &lt;climits&gt;
+#include &lt;iostream&gt;
+#include &lt;map&gt;
+#include &lt;numeric&gt;
+#include &lt;queue&gt;
+#include &lt;string&gt;
+#include &lt;unordered_map&gt;
+#include &lt;utility&gt;
+#include &lt;vector&gt;
+using namespace std;
+int main(){
+    ios::sync_with_stdio(false); cin.tie(nullptr);
+    int H,W; if(!(cin&gt;&gt;H&gt;&gt;W)) return 0;
+    vector&lt;string&gt; G(H);
+    for(auto &amp;row:G) cin&gt;&gt;row;
+    pair&lt;int,int&gt; S,Gpos;
+    for(int i=0;i&lt;H;i++) for(int j=0;j&lt;W;j++){
+        if(G[i][j]==&#x27;S&#x27;) S={i,j};
+        if(G[i][j]==&#x27;G&#x27;) Gpos={i,j};
+    }
+    const int INF=1e9;
+    vector&lt;vector&lt;int&gt;&gt; dist(H,vector&lt;int&gt;(W,INF));
+    queue&lt;pair&lt;int,int&gt;&gt; q;
+    dist[S.first][S.second]=0; q.push(S);
+    const int dr[4]={1,-1,0,0}, dc[4]={0,0,1,-1};
+    while(!q.empty()){
+        auto [r,c]=q.front(); q.pop();
+        for(int k=0;k&lt;4;k++){
+            int nr=r+dr[k], nc=c+dc[k];
+            if(nr&lt;0||nr&gt;=H||nc&lt;0||nc&gt;=W) continue;
+            if(G[nr][nc]==&#x27;#&#x27;||dist[nr][nc]!=INF) continue;
+            dist[nr][nc]=dist[r][c]+1;
+            q.push({nr,nc});
+        }
+    }
+    int ans=dist[Gpos.first][Gpos.second];
+    cout&lt;&lt;(ans==INF?-1:ans)&lt;&lt;&quot;\n&quot;;
+    return 0;
+}
+</code></pre></section>
+</main>
+<script>
+const MODE="grid";
+const STEPS=[{"grid": ["S..", ".#.", "..G"], "visited": [], "frontier": [[0, 0]], "current": [0, 0], "msg": "スタート S をキューに入れる。距離 0"}, {"grid": ["S..", ".#.", "..G"], "visited": [[0, 0]], "frontier": [], "current": [0, 0], "msg": "セル (0,0) を取り出す。ここまでの距離 = 0"}, {"grid": ["S..", ".#.", "..G"], "visited": [[0, 0], [0, 1]], "frontier": [[0, 1]], "current": [0, 1], "msg": "隣 (0,1) を発見 → 距離 1 でキューへ入れる"}, {"grid": ["S..", ".#.", "..G"], "visited": [[0, 0], [0, 1], [1, 0]], "frontier": [[0, 1], [1, 0]], "current": [1, 0], "msg": "隣 (1,0) を発見 → 距離 1 でキューへ入れる"}, {"grid": ["S..", ".#.", "..G"], "visited": [[0, 0], [0, 1], [1, 0]], "frontier": [[1, 0]], "current": [0, 1], "msg": "セル (0,1) を取り出す。ここまでの距離 = 1"}, {"grid": ["S..", ".#.", "..G"], "visited": [[0, 0], [0, 1], [0, 2], [1, 0]], "frontier": [[1, 0], [0, 2]], "current": [0, 2], "msg": "隣 (0,2) を発見 → 距離 2 でキューへ入れる"}, {"grid": ["S..", ".#.", "..G"], "visited": [[0, 0], [0, 1], [0, 2], [1, 0]], "frontier": [[0, 2]], "current": [1, 0], "msg": "セル (1,0) を取り出す。ここまでの距離 = 1"}, {"grid": ["S..", ".#.", "..G"], "visited": [[0, 0], [0, 1], [0, 2], [1, 0], [2, 0]], "frontier": [[0, 2], [2, 0]], "current": [2, 0], "msg": "隣 (2,0) を発見 → 距離 2 でキューへ入れる"}, {"grid": ["S..", ".#.", "..G"], "visited": [[0, 0], [0, 1], [0, 2], [1, 0], [2, 0]], "frontier": [[2, 0]], "current": [0, 2], "msg": "セル (0,2) を取り出す。ここまでの距離 = 2"}, {"grid": ["S..", ".#.", "..G"], "visited": [[0, 0], [0, 1], [0, 2], [1, 0], [1, 2], [2, 0]], "frontier": [[2, 0], [1, 2]], "current": [1, 2], "msg": "隣 (1,2) を発見 → 距離 3 でキューへ入れる"}, {"grid": ["S..", ".#.", "..G"], "visited": [[0, 0], [0, 1], [0, 2], [1, 0], [1, 2], [2, 0]], "frontier": [[1, 2]], "current": [2, 0], "msg": "セル (2,0) を取り出す。ここまでの距離 = 2"}, {"grid": ["S..", ".#.", "..G"], "visited": [[0, 0], [0, 1], [0, 2], [1, 0], [1, 2], [2, 0], [2, 1]], "frontier": [[1, 2], [2, 1]], "current": [2, 1], "msg": "隣 (2,1) を発見 → 距離 3 でキューへ入れる"}, {"grid": ["S..", ".#.", "..G"], "visited": [[0, 0], [0, 1], [0, 2], [1, 0], [1, 2], [2, 0], [2, 1]], "frontier": [[2, 1]], "current": [1, 2], "msg": "セル (1,2) を取り出す。ここまでの距離 = 3"}, {"grid": ["S..", ".#.", "..G"], "visited": [[0, 0], [0, 1], [0, 2], [1, 0], [1, 2], [2, 0], [2, 1], [2, 2]], "frontier": [[2, 1], [2, 2]], "current": [2, 2], "msg": "隣 (2,2) を発見 → 距離 4 でキューへ入れる"}, {"grid": ["S..", ".#.", "..G"], "visited": [[0, 0], [0, 1], [0, 2], [1, 0], [1, 2], [2, 0], [2, 1], [2, 2]], "frontier": [[2, 2]], "current": [2, 1], "msg": "セル (2,1) を取り出す。ここまでの距離 = 3"}, {"grid": ["S..", ".#.", "..G"], "visited": [[0, 0], [0, 1], [0, 2], [1, 0], [1, 2], [2, 0], [2, 1], [2, 2]], "frontier": [], "current": [2, 2], "msg": "セル (2,2) を取り出す。ここまでの距離 = 4"}, {"grid": ["S..", ".#.", "..G"], "visited": [[0, 0], [0, 1], [0, 2], [1, 0], [1, 2], [2, 0], [2, 1], [2, 2]], "frontier": [], "current": [2, 2], "msg": "ゴールに到達。最短距離 = 4（最初に着いたときの距離が最短距離になる）"}];
+
+const stage=document.getElementById('stage'), desc=document.getElementById('desc'), counter=document.getElementById('counter');
+let idx=0, timer=null;
+const inList=(l,p)=>l&&l.some(x=>x[0]===p[0]&&x[1]===p[1]);
+function arrayHTML(s,clsFn){
+  return '<div class="cells">'+s.a.map((v,i)=>{
+    const st=s.hl&&s.hl[i]?s.hl[i]:(clsFn?clsFn(i,v):'');
+    const lab=s.labels&&s.labels[i]?'<small>'+s.labels[i]+'</small>':'<small>['+i+']</small>';
+    return '<div class="cell '+st+'">'+v+lab+'</div>';
+  }).join('')+'</div>';
+}
+function findRoot(p,x){let g=0;while(p[x]!==x&&g++<100)x=p[x];return x;}
+const palette=['#bfdbfe','#bbf7d0','#fde68a','#fecaca','#ddd6fe','#a5f3fc','#fed7aa','#fbcfe8'];
+function render(){
+  const s=STEPS[idx]; let out='';
+  if(MODE==='array'||MODE==='sieve'){
+    out=arrayHTML(s,i=>{ 
+      if(s.crossed&&s.crossed.includes(s.a[i]))return 'c-crossed';
+      if(s.primes&&s.primes.includes(s.a[i]))return 'c-prime';
+      if(s.cur===i)return 'c-cur'; return '';});
+  } else if(MODE==='bars'){
+    const mx=Math.max(...s.a,1);
+    out='<div class="bars">'+s.a.map((v,i)=>{
+      const st=(s.hl&&s.hl[i])||'';
+      return '<div class="barwrap"><div class="bar '+st+'" style="height:'+Math.round(30+120*v/mx)+'px">'+v+'</div><small>['+i+']</small></div>';
+    }).join('')+'</div>';
+  } else if(MODE==='grid'){
+    out=s.grid.map((row,r)=>'<div class="gridrow">'+row.split('').map((ch,c)=>{
+      let cls='gcell'; const p=[r,c];
+      if(ch==='#')cls+=' g-wall'; else if(ch==='G')cls+=' g-goal'; else if('#'.includes(ch))cls+=' g-land';
+      if(inList(s.visited,p))cls+=' g-visited';
+      if(inList(s.frontier,p))cls+=' g-frontier';
+      if(s.current&&s.current[0]===r&&s.current[1]===c)cls+=' g-current';
+      return '<div class="'+cls+'">'+ch+'</div>';}).join('')+'</div>').join('');
+  } else if(MODE==='paren'){
+    const matched=new Set(s.matched||[]);
+    out='<div style="text-align:center">'+s.s.split('').map((ch,i)=>{
+      let cls='schar'; if(i===s.pos)cls+=' cur'; else if(matched.has(i))cls+=' matched'; if(i===s.bad)cls+=' bad';
+      return '<span class="'+cls+'">'+ch+'</span>';}).join('')+'</div>'
+      +'<div class="rowlabel">スタック（上で pop / push）</div><div class="stackbox">'
+      +(s.stack.length?s.stack.map(ch=>'<div class="cell" style="width:46px;height:50px">'+ch+'</div>').join(''):'<span style="color:#94a3b8">（空）</span>')+'</div>';
+  } else if(MODE==='hash'){
+    out='<div style="text-align:center">'+s.entries.map(e=>'<span class="pill'+(e[0]===s.cur?' cur':'')+'">'+e[0]+'<small>× '+e[1]+'</small></span>').join('')+'</div>';
+  } else if(MODE==='prefix'){
+    const mk=(arr,label,hiFn)=>'<div class="rowlabel">'+label+'</div><div class="cells">'+arr.map((v,i)=>'<div class="cell '+(hiFn(i)?'c-cur':'')+'">'+v+'<small>['+i+']</small></div>').join('')+'</div>';
+    out=mk(s.a,'配列 A',i=>s.l!==undefined&&i>=s.l&&i<=s.r)
+      + mk(s.pref,'累積和 pref',i=>i===s.r+1||i===s.l);
+  } else if(MODE==='gcd'){
+    out='<div class="big-num">a = '+s.a+' &nbsp; b = '+s.b+'</div>'
+      +(s.expr?'<div style="text-align:center;font-size:20px;margin-top:10px">'+s.expr+'</div>':'')
+      +(s.result!==undefined?'<div style="text-align:center;font-size:22px;margin-top:12px;font-weight:800;color:#15803d">答え: '+s.result+'</div>':'');
+  } else if(MODE==='coins'){
+    out='<div class="big-num">'+s.remaining+' 円<span style="font-size:16px;color:#667085"> 残り</span></div>'
+      +Object.keys(s.used).map(d=>'<div class="coin-row"><span class="coin">'+d+'</span> × '+s.used[d]+' 枚</div>').join('');
+  } else if(MODE==='dp'){
+    out='<table class="dp"><tr><th></th>'+s.table[0].map((_,j)=>'<th>'+j+'</th>').join('')+'</tr>'
+      +s.table.map((row,i)=>'<tr><th>'+i+'</th>'+row.map((v,j)=>{
+        let cls=''; if(i===s.i&&j===s.j)cls='cur'; else if(i>s.i||(i===s.i&&j>s.j))cls='future';
+        return '<td class="'+cls+'">'+v+'</td>';}).join('')+'</tr>').join('')+'</table>';
+  } else if(MODE==='union'){
+    out='<div class="cells">'+s.parent.map((v,i)=>{
+      const root=findRoot(s.parent,i); const hi=s.hi&&(s.hi[0]===i||s.hi[1]===i);
+      return '<div class="cell" style="background:'+palette[root%palette.length]+';'+(hi?'border-color:#2563eb;border-width:4px':'')+'">'+i+'<small>親: '+v+'</small></div>';}).join('')+'</div>'
+      +'<div class="rowlabel">同色 = 同じグループ（根までたどった先が同じ）</div>';
+  } else if(MODE==='heap'){
+    const lv=[]; let start=0;
+    while(start<s.heap.length){lv.push(s.heap.slice(start,start+ (lv.length?Math.pow(2,lv.length):1))); start+=lv[lv.length-1].length;}
+    out=lv.map((row,li)=>'<div class="heaprow">'+row.map(v=>'<div class="cell" style="width:52px;height:56px">'+v+'</div>').join('')+'</div>').join('')
+      +'<div class="rowlabel">上が最小（min-heap）。K = '+s.k+' 個だけ保持する</div>';
+  } else if(MODE==='subset'){
+    const chosen=new Set(s.chosen||[]), excluded=new Set(s.excluded||[]);
+    let h=arrayHTML({a:s.a,hl:{},labels:{}},i=>chosen.has(i)?'c-chosen':excluded.has(i)?'c-excluded':(s.idx===i?'c-cur':''));
+    if(s.mask!==undefined)h+='<div class="rowlabel">ビット列（下位ビットから要素0,1,…に対応）: '+s.mask.toString(2).padStart(s.a.length,'0')+'</div>';
+    const pct=Math.min(100,Math.round(100*s.sum/Math.max(1,s.target)));
+    h+='<div style="text-align:center;margin-top:10px;font-weight:700">現在の合計 '+s.sum+' / 目標 '+s.target+'</div>'
+      +'<div style="height:14px;background:#e5e7eb;border-radius:999px;margin-top:6px"><div style="height:14px;width:'+pct+'%;background:#2563eb;border-radius:999px"></div></div>';
+    out=h;
+  }
+  stage.innerHTML=out;
+  desc.textContent=s.msg;
+  counter.textContent='ステップ '+(idx+1)+' / '+STEPS.length;
+  document.getElementById('prev').disabled=idx===0;
+  document.getElementById('next').disabled=idx===STEPS.length-1;
+}
+function play(){stop();timer=setInterval(()=>{if(idx>=STEPS.length-1){stop();document.getElementById('play').textContent='▶ 再生';return;}idx++;render();},parseInt(document.getElementById('speed').value,10));}
+function stop(){if(timer){clearInterval(timer);timer=null;}}
+document.getElementById('next').onclick=()=>{stop();document.getElementById('play').textContent='▶ 再生';if(idx<STEPS.length-1){idx++;render();}};
+document.getElementById('prev').onclick=()=>{stop();document.getElementById('play').textContent='▶ 再生';if(idx>0){idx--;render();}};
+document.getElementById('play').onclick=e=>{if(timer){stop();e.target.textContent='▶ 再生';}else{if(idx>=STEPS.length-1)idx=0;play();e.target.textContent='■ 停止';render();}};
+document.getElementById('speed').onchange=()=>{if(timer){stop();play();}};
+render();
+
+</script>
+</body>
+</html>
